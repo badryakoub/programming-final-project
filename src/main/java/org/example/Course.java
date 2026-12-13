@@ -62,6 +62,60 @@ public class Course {
         }
         return Math.abs(total - 100.0) < 0.000001;
     }
+
+    public int[] calcStudentsAverage() {
+        int[] averages = new int[registeredStudents.size()];
+
+        for (int i = 0; i < registeredStudents.size(); i++) {
+            double total = 0;
+            for (Assignment assignment : assignments) {
+                Integer score = assignment.getScores().get(i);
+                if (score != null) {
+                    total += score * assignment.getWeight();
+                }
+            }
+            // Round once, after adding all the weighted scores.
+            averages[i] = (int) Math.round(total / 100.0);
+        }
+        return averages;
+    }
+
+    public void generateScores() {
+        for (Assignment assignment : assignments) {
+            assignment.generateRandomScore();
+        }
+
+        int[] averages = calcStudentsAverage();
+        for (int i = 0; i < averages.length; i++) {
+            finalScores.set(i, averages[i]);
+        }
+    }
+
+    public void displayScores() {
+        System.out.printf("Course: %s(%s)%n", courseName, courseId);
+        System.out.printf("%-20s", "Student");
+        for (Assignment assignment : assignments) {
+            System.out.printf(" %14s", assignment.getAssignmentName());
+        }
+        System.out.printf(" %14s%n", "Final Score");
+
+        for (int i = 0; i < registeredStudents.size(); i++) {
+            System.out.printf("%-20s", registeredStudents.get(i).getStudentName());
+            for (Assignment assignment : assignments) {
+                Integer score = assignment.getScores().get(i);
+                System.out.printf(" %14s", score == null ? "-" : score);
+            }
+            Integer finalScore = finalScores.get(i);
+            System.out.printf(" %14s%n", finalScore == null ? "-" : finalScore);
+        }
+
+        System.out.printf("%-20s", "Average");
+        for (Assignment assignment : assignments) {
+            System.out.printf(" %14d", Math.round(assignment.calcAssignmentAvg()));
+        }
+        System.out.println();
+    }
+
     public String toSimplifiedString() {
         return courseId + ", " + courseName + ", " + credits
                 + ", " + department.getDepartmentName();
